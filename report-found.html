@@ -332,22 +332,36 @@
     const submitBtn = document.getElementById("submitBtn");
     errorBox.classList.remove("visible");
 
+    // رسائل الخطأ بلغة الواجهة الحالية (DEF-03)
+    const lang = localStorage.getItem("find_lang") || "ar";
+    const t = (key, fallback) => (DICTIONARY[lang] && DICTIONARY[lang][key]) || fallback;
+    const fail = (key, fallback) => { errorBox.textContent = t(key, fallback); errorBox.classList.add("visible"); };
+
+    // التحقق من الحد الأدنى للطول قبل الإرسال (DEF-04)
+    if (document.getElementById("title").value.trim().length < 3) {
+      return fail("error.titleLength", "عنوان البلاغ يجب أن يكون 3 أحرف على الأقل");
+    }
+
     const category = document.querySelector('input[name="category"]:checked');
     if (!category) {
-      errorBox.textContent = "الرجاء اختيار فئة الغرض";
-      errorBox.classList.add("visible");
-      return;
+      return fail("error.chooseCategory", "الرجاء اختيار فئة الغرض");
+    }
+
+    if (description.value.trim().length < 10) {
+      return fail("error.descriptionLength", "الوصف يجب أن يكون 10 أحرف على الأقل");
     }
 
     const location = document.getElementById("location").value;
     if (!location) {
-      errorBox.textContent = "الرجاء اختيار الموقع";
-      errorBox.classList.add("visible");
-      return;
+      return fail("error.chooseLocation", "الرجاء اختيار الموقع");
+    }
+
+    if (!document.getElementById("eventDate").value) {
+      return fail("error.chooseDate", "الرجاء اختيار التاريخ");
     }
 
     submitBtn.setAttribute("disabled", "true");
-    submitBtn.textContent = "جارِ الإرسال...";
+    submitBtn.textContent = t("report.sending", "جارِ الإرسال...");
 
     const { data, error } = await submitReport({
       type: "found",
@@ -362,16 +376,15 @@
 
     if (error) {
       submitBtn.removeAttribute("disabled");
-      submitBtn.textContent = "نشر بلاغ الموجودات";
+      submitBtn.textContent = t("report.found.submit", "نشر بلاغ الموجودات");
 
       const messages = {
-        NOT_LOGGED_IN:       "يجب تسجيل الدخول أولاً",
-        IMAGE_TOO_LARGE:     "حجم الصورة أكبر من 5 ميجابايت",
-        IMAGE_UPLOAD_FAILED: "تعذّر رفع الصورة، حاول مرة أخرى",
+        NOT_LOGGED_IN:       ["error.notLoggedIn",       "يجب تسجيل الدخول أولاً"],
+        IMAGE_TOO_LARGE:     ["error.imageTooLarge",     "حجم الصورة أكبر من 5 ميجابايت"],
+        IMAGE_UPLOAD_FAILED: ["error.imageUploadFailed", "تعذّر رفع الصورة، حاول مرة أخرى"],
       };
-      errorBox.textContent = messages[error.message] || "حدث خطأ، حاول مرة أخرى";
-      errorBox.classList.add("visible");
-      return;
+      const [key, fallback] = messages[error.message] || ["error.generic", "حدث خطأ، حاول مرة أخرى"];
+      return fail(key, fallback);
     }
 
     sessionStorage.setItem("find_last_report_ref", data.reference_no);

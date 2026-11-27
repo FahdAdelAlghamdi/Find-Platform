@@ -155,11 +155,18 @@
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
 
+    // التحقق من طول الاسم وكلمة المرور قبل الإرسال (DEF-05)
+    if (fullName.length < 3) {
+      return showError("error.nameLength", "الاسم الكامل يجب أن يكون 3 أحرف على الأقل");
+    }
     if (!/^[0-9]{6,12}$/.test(universityId)) {
       return showError("error.universityIdFormat", "الرقم الجامعي يجب أن يكون أرقاماً فقط (6-12 رقم)");
     }
     if (!/^(05|9665|\+9665)[0-9]{8}$/.test(phone)) {
       return showError("error.phoneFormat", "رقم الجوال غير صحيح، تأكد من صيغته (05xxxxxxxx)");
+    }
+    if (password.length < 8) {
+      return showError("error.passwordLength", "كلمة المرور يجب أن تكون 8 أحرف على الأقل");
     }
     if (password !== confirmPassword) {
       return showError("error.passwordMismatch", "كلمتا المرور غير متطابقتين");
