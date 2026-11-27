@@ -696,3 +696,11 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 560px) {
   .find-toast-stack { top: 72px; inset-inline: 16px; width: auto; }
 }
+
+/* ---------- DEF-02: header buttons on small screens ---------- */
+@media (max-width: 560px) {
+  .header-actions { gap: 6px; min-width: 0; flex-shrink: 1; }
+  .header-actions .flex { gap: 6px; }
+  .header-actions .btn { padding: 0.45rem 0.7rem; font-size: 0.78rem; white-space: nowrap; }
+  .header-actions .btn-ghost { display: none; }
+}
